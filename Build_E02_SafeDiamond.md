@@ -1,3 +1,6 @@
+>_Markdown of literate Haskell program. Program source:_ [/play/Build/E02_SafeDiamond.lhs](../blob/master/play/Build/E02_SafeDiamond.lhs)
+
+
 GraphPlay Example 2
 This example is very similar to Example 1 only without automatic deserialization
 

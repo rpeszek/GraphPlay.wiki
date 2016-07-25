@@ -1,3 +1,6 @@
+>_Markdown of literate Haskell program. Program source:_ [/play/Build/E03_PolyReloaded.lhs](../blob/master/play/Build/E03_PolyReloaded.lhs)
+
+
 GraphPlay Example 3
 Previous examples played with creation of polymorphic data structures. These structures were not
 locket on any particular instance type until the time of consumption.
