@@ -2,9 +2,8 @@
 
 
 GraphPlay Example 1
-If you are like me and have many years of bad OO habits, this example will look strange.
-It is worth thinking about how Haskell polymorphism works and what does the 'forall'
-constraint imply.
+
+If you are like me and have many years of OO habits, this example will look strange.
 
 ~~~ {.haskell}
 module Build.E01_UnsafeDiamond (allThisHardWork) where
