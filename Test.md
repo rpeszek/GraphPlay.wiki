@@ -6,3 +6,5 @@ main = putStrLn "That was easy!"
 ~~~
 
 Test of syntax highlighting. 
+
+Test URL [/play/Build/E01_UnsafeDiamond.lhs](../blob/master/play/Build/E01_UnsafeDiamond.lhs)
