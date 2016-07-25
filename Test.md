@@ -1,3 +1,4 @@
+*Markdown test, source: * [/play/Build/E01_UnsafeDiamond.lhs](../blob/master/play/Build/E01_UnsafeDiamond.lhs)
 How does that look like:
 
 ~~~ {.haskell}
