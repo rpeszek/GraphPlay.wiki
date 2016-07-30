@@ -19,7 +19,7 @@ We will just use 2 instance types
 
 ~~~ {.haskell}
 import qualified SampleInstances.FirstLastWord   as TextSentencesGraph
-import qualified PolyGraph.Instances.SimpleGraph as Simple
+import qualified Instances.SimpleGraph as Simple
 ~~~
 
 This time we use @+~>@ function which adds directed edge and has signature
@@ -46,7 +46,7 @@ safeDiamond v0 v1 v2 v3 =  ( v0 @+~>@ v1 ) .
                            ( v2 @+~>@ v3 ) $ emptyGraph
 ~~~
 
-To achive safer code, the contruction of the v type is left to the consumption code.
+To achieve safer code, the construction of the v type is left to the consumption code.
 
 Still, I still want some flexibility. The proliferation of tools that are likely throw exceptions and have type:
 
