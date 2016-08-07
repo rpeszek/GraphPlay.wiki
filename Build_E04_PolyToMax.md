@@ -31,7 +31,6 @@ import Control.Arrow ((&&&))
 And we will show off our results at the end using graph instances found in:
 ~~~ {.haskell}
 import qualified Instances.ListGraphs as ListGraphs
-import qualified Test.QuickCheck as Property
 ~~~
 
 Grid is a directed graph with edges pointing up and right. 
@@ -177,12 +176,11 @@ allThisHardWork = do
     putStrLn $ show (runProgram 10 (on:: ListGraphs.Vertices (Int,Int) (OPair (Int,Int))))
     putStrLn "Tree is exponentially slower"
     putStrLn $ show (let prop = treeIsExponentiallySlower (on:: ListGraphs.Edges (Int,Int) (OPair (Int,Int)))
-                     in null $ filter (not . prop) [2..26])
+                     in all (prop) [2..26])
     putStrLn "Why just [2..26], Why not QuickCheck?"
 ~~~
 
-   > Why 26? I have used Int when calculating the tree size.  At 27 that number overflows Int with a value
-     of -7534807705245191491 which kinda proves the point!
+   > Why just 26? Tree size overflows Int quite fast and the countTreeNodes results become negative, which kinda proves the point!
 
 Notice that the resulting numbers are different depending
 on the choice of instance type.  This is why types are needed at some point in the program.
