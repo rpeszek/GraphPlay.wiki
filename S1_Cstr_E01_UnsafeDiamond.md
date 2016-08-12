@@ -1,12 +1,12 @@
->_Markdown of literate Haskell program. Program source:_ [/play/Build/E01_UnsafeDiamond.lhs](../blob/master/play/Build/E01_UnsafeDiamond.lhs)
+>_Markdown of literate Haskell program. Program source:_ [/play/S1_Cstr/E01_UnsafeDiamond.lhs](../blob/master/play/S1_Cstr/E01_UnsafeDiamond.lhs)
 
 
-GraphPlay Example 1. Polymorphic graph creation
+1.01 Constraint Polymorphism.  Polymorphic graph data structures.
 ------
 If you are like me and have many years of OO habits, this example will look strange.
 
 ~~~ {.haskell}
-module Build.E01_UnsafeDiamond (allThisHardWork) where
+module S1_Cstr.E01_UnsafeDiamond (allThisHardWork) where
 ~~~
 
 This program shows polymorphic production of graph data structures

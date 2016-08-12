@@ -1,13 +1,13 @@
->_Markdown of literate Haskell program. Program source:_ [/play/Build/E03_PolyReloaded.lhs](../blob/master/play/Build/E03_PolyReloaded.lhs)
+>_Markdown of literate Haskell program. Program source:_ [/play/S1_Cstr/E03_PolyReloaded.lhs](../blob/master/play/S1_Cstr/E03_PolyReloaded.lhs)
 
 
-GraphPlay Example 3. Polymorphic graph reload
+1.03 Constraint Polymorphism.  Polymorphic graph reload.
 ------
 In this example I will start by creating data of a specific type and reload it (or re-play it)
 into a polymorphic data structure.
 
 ~~~ {.haskell}
-module Build.E03_PolyReloaded (allThisHardWork) where
+module S1_Cstr.E03_PolyReloaded (allThisHardWork) where
 ~~~
 
 We will need these modules:

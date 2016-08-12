@@ -1,12 +1,12 @@
->_Markdown of literate Haskell program. Program source:_ [/play/Build/E02_SafeDiamond.lhs](../blob/master/play/Build/E02_SafeDiamond.lhs)
+>_Markdown of literate Haskell program. Program source:_ [/play/S1_Cstr/E02_SafeDiamond.lhs](../blob/master/play/S1_Cstr/E02_SafeDiamond.lhs)
 
 
-GraphPlay Example 2. Polymorphic graph creation
+1.02 Constraint Polymorphism.  Polymorphic graph data structures.
 ------
 This example is very similar to Example 1 only without automatic deserialization
 
 ~~~ {.haskell}
-module Build.E02_SafeDiamond (allThisHardWork) where
+module S1_Cstr.E02_SafeDiamond (allThisHardWork) where
 ~~~
 
 ~~~ {.haskell}
