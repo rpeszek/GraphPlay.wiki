@@ -1,0 +1,139 @@
+>_Markdown of literate Haskell program. Program source:_ [/play/S2_Free/E02_BFS.lhs](../blob/master/play/S2_Free/E02_BFS.lhs)
+
+
+2.01 Free Polymorphism.  DLS for BFS traversal.
+------
+A fascinating question to me is: Is it possible to write a traversal program agnostic
+to which algorithm is being used.  I believe the answer, in general, is no, but the 
+question has more depth and I will try to examine it closer in the future. 
+
+First problem in my quest for a universal API is that some graph traversals care about edges
+and some care only about vertices. 
+Computations which care about edges (like computations on a weighted graph) tend to be
+more general but also slower since there are typically more edges (O(v^2)) than vertices. 
+
+For now, I am ignoring my dreams of general API.
+In this example I will look at BFS traversal which is vertex-centric.
+~~~ {.haskell}
+module S2_Free.E02_BFS (allThisHardWork) where
+~~~
+
+DLS and interpreter are defined in:
+~~~ {.haskell}
+import FreeDSL.VTraversal
+import qualified FreeDSL.VTraversal.BFS as Interpreter
+~~~
+
+I will need these to spell in my language:
+~~~ {.haskell}
+import Control.Monad
+import Control.Monad.Loops
+~~~
+
+And I will check the results using:
+~~~ {.haskell}
+import S1_Cstr.E05_Samples (grid)
+import qualified Instances.ListGraphs as ListGraphs
+import qualified Test.QuickCheck as Property
+~~~
+
+The traversal DSL is defined as VTraversal a v r type where 
+ * a - what is being accumulated during traversal
+ * v - vertex type
+ * r - computation result type
+
+Notice that this does not include graph type or edge type. I see this as a double edged sword
+when using Free Monad DSL design. Type safety becomes a design factor to think about. 
+Again, I hope to dwell on this more in the future and ignore this issue for now.
+
+My DSL has about 15 commands, some of them should become clear when looking at code that follows.
+
+We will be computing distance on an unweighted (undirected) graph. 
+BSF traversal needs to terminate when the 'to' node is reached or when BSF exhausts 
+all vertices.  This is expressed here as a computation:
+
+~~~ {.haskell}
+termination :: Eq v => v -> VTraversal a v Bool
+termination v = currentVertex >>= return . maybe True (== v)
+~~~
+
+And the distance calculation is:
+~~~ {.haskell}
+computeDistance :: (Eq v) => v -> v -> VTraversal Int v (Maybe Int)
+computeDistance root to = 
+     (rootWithAnnotation root 0) 
+     >> untilM_ ( nextVertex >> adjustAnnotation (+ 1))
+        (termination to)
+     >> getAnnotationAt to
+~~~
+
+To see more what is going on, here is arguably uglier but a more spelled out version:
+~~~ {.haskell}
+computeDistance' :: (Eq v) => v -> v -> VTraversal Int v (Maybe Int)
+computeDistance' root to = do
+     rootAt root
+     annotateAt root 0 
+     untilM_ (do
+        obs <- nextObservation
+        case obs of
+          NoMore        -> return ()
+          Observe v1 v2 -> 
+            do
+              runningDist <- getAnnotationAt v1
+              case runningDist of 
+                Nothing   -> return ()
+                Just dist -> annotateAt v2 (dist+1)
+      ) (termination to)
+     getAnnotationAt to
+~~~
+
+The semantics of my DSL gives client program ability to annotate vertices with type a (here Int).
+This can be done using explicit annotateAt v, getAnnotationAt v methods or using:
+annotate, getAnnotation, adjustAnnotation methods where the v-s are implicit. 
+
+In BFS, when observing edge (v1,v2) the client should always annotate/write 'the front' (v2) and 
+read annotated back (v1). This way (unless the graph is an isolated vertex) reading is never Nothing.
+Since reading from the back and writing to the front is the rule, the implicit methods do just that automatically.  
+adjustAnnotation method is an interesting one:
+
+```
+adjustAnnotation :: (a -> a) ->  VTraversal a v (Maybe a)
+```
+When observing (v1, v2) it applies function to the v1 annotation and uses the result to annotate v2.
+
+We will test our program using square grid graph of size 10 (from Example 1.05):
+~~~ {.haskell}
+myGraph = grid 10 (,) :: ListGraphs.GEdges (Int, Int)
+~~~
+
+And use interpreter to wire the BFS traversal:
+~~~ {.haskell}
+distanceFromRoot  to = Interpreter.runBFS (computeDistance  (0,0) to) myGraph
+distanceFromRoot' to = Interpreter.runBFS (computeDistance' (0,0) to) myGraph
+~~~
+
+Distance on a grid has an obvious formula (Range is used to implement a confinement to 
+size 10 grid):
+~~~ {.haskell}
+mightHaveGuessed :: (Range, Range) -> Bool
+mightHaveGuessed to =  
+             let (Range i, Range j) = to
+             in distanceFromRoot (i,j) == Just(i + j) &&
+                distanceFromRoot'(i,j) == Just(i + j)
+
+newtype Range = Range Int deriving Show
+
+instance Property.Arbitrary Range where
+  arbitrary = liftM Range (Property.choose (0, 9) :: Property.Gen Int) 
+~~~
+
+This provides a nice property to test my computation:
+~~~ {.haskell}
+allThisHardWork :: IO()
+allThisHardWork = do
+    putStrLn "Distance works:"
+    Property.quickCheck mightHaveGuessed
+~~~
+
+Hopefully this example provides a nice baseline for a Traversal DSL.  
+My goal moving forward is to improve on that baseline.
