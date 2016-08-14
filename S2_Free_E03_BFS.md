@@ -18,6 +18,7 @@ I need the same imports
 ~~~ {.haskell}
 import FreeDSL.BFS.VTraversal
 import qualified FreeDSL.BFS.Interpreter as Interpreter
+import Data.Maybe (fromJust)
 import Control.Monad.Loops
 import qualified Instances.ListGraphs as ListGraphs
 import qualified Test.QuickCheck as Property
@@ -35,12 +36,12 @@ I need some annotating function annF :: v -> a and my new type 'a' needs to have
 ('0' becomes mempty and (+) becomes mappend):
 ~~~ {.haskell}
 generalizedDistance :: (Eq v, Monoid a) => 
-                             (v -> a) -> v -> v -> VTraversal a v (Maybe a)
+                             (v -> a) -> v -> v -> VTraversal a v a
 generalizedDistance annF root to = 
      (rootWithAnnotation root mempty) 
      >> untilM_ ( nextVertex >>= maybe (return Nothing) (adjustAnnotation . mappend . annF))
         (E02.termination to)
-     >> getAnnotationAt to
+     >> getAnnotationAt to >>= return . fromJust
 ~~~
 
 I need to tell Haskell to aggregate Integers using (+ and 0):
@@ -53,7 +54,7 @@ instance  Monoid (PlusInt) where
 
 Now I can check that my generalized function produces expected results:
 ~~~ {.haskell}
-distanceFrom00'' to = getSum <$> Interpreter.runBFS 
+distanceFrom00'' to = getSum $ Interpreter.runBFS 
                        (generalizedDistance (const $ PlusInt 1) (0,0) to) E02.myGraph
 
 sameAsBefore :: IO()
