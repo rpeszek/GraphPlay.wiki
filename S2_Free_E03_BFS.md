@@ -31,36 +31,36 @@ Each vertex contributed some information (integer weight of 1) and that informat
 aggregate (+).  
 This has a clear path to generalization: To replace Integer with type 'a'
 I need some annotating function annF :: v -> a and my new type 'a' needs to have monoid characteristics
-(a generalized '0' and generalized (+)):
+('0' becomes mempty and (+) becomes mappend):
 ~~~ {.haskell}
 generalizedDistance :: (Eq v, Monoid a) => 
                              (v -> a) -> v -> v -> VTraversal a v (Maybe a)
 generalizedDistance annF root to = 
      (rootWithAnnotation root mempty) 
-     >> untilM_ ( nextVertex >>= maybe (return Nothing) (appendAnnotation . annF))
+     >> untilM_ ( nextVertex >>= maybe (return Nothing) (adjustAnnotation . mappend . annF))
         (E02.termination to)
      >> getAnnotationAt to
 ~~~
 
 I need to tell Haskell to aggregate Integers using (+):
 ~~~ {.haskell}
-newtype Plus = Plus { getSum :: Int } deriving Show
-instance  Monoid (Plus) where
-    mempty = Plus 0
-    Plus x `mappend` Plus y = Plus (x + y)
+newtype PlusInt = PlusInt { getSum :: Int } deriving Show
+instance  Monoid (PlusInt) where
+    mempty = PlusInt 0
+    PlusInt x `mappend` PlusInt y = PlusInt (x + y)
 ~~~
 
 Now I can check that my generalized function produces expected results:
 ~~~ {.haskell}
 distanceFrom00'' to = getSum <$> Interpreter.runBFS 
-                        (generalizedDistance (const $ Plus 1) (0,0) to) E02.myGraph
+                       (generalizedDistance (const $ PlusInt 1) (0,0) to) E02.myGraph
 
 sameAsBefore :: IO()
 sameAsBefore = Property.quickCheck $ 
          E02.sameAsAddingCoordinates distanceFrom00''
 ~~~
 
-And this is why I love Haskell, same code only using on list monoid:
+And here is why I love Haskell, same code only using list monoid instead of PlusInt:
 ~~~ {.haskell}
 shortestPathFrom00 to = Interpreter.runBFS 
                          (generalizedDistance ((\v -> [v])) (0,0) to) E02.myGraph
