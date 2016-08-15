@@ -25,7 +25,6 @@ import qualified FreeDSL.BFS.Interpreter as Interpreter
 
 I will need these to spell in my language:
 ~~~ {.haskell}
-import Data.Maybe (fromJust)
 import Control.Monad
 import Control.Monad.Loops
 ~~~
@@ -59,17 +58,17 @@ termination v = currentVertex >>= return . maybe True (== v)
 
 And the distance calculation is:
 ~~~ {.haskell}
-computeDistance :: (Eq v) => v -> v -> VTraversal Int v Int
+computeDistance :: (Eq v) => v -> v -> VTraversal Int v (Maybe Int)
 computeDistance root to = do
      (rootWithAnnotation root 0) 
      untilM_ ( nextVertex >> adjustAnnotation (+ 1))
         (termination to)
-     (liftM fromJust) . getAnnotationAt $ to
+     getAnnotationAt to
 ~~~
 
 To see more what is going on, here is arguably uglier but also a more spelled out version:
 ~~~ {.haskell}
-computeDistance' :: (Eq v) => v -> v -> VTraversal Int v Int
+computeDistance' :: (Eq v) => v -> v -> VTraversal Int v (Maybe Int)
 computeDistance' root to = do
      rootAt root
      annotateAt root 0 
@@ -84,7 +83,7 @@ computeDistance' root to = do
                 Nothing   -> return ()
                 Just dist -> annotateAt v2 (dist+1)
       ) (termination to)
-     (liftM fromJust) . getAnnotationAt $ to
+     getAnnotationAt to
 ~~~
 
 The semantics of my DSL gives client program ability to annotate vertices with type a (here Int).
@@ -118,10 +117,10 @@ distanceFrom00' to = Interpreter.runBFS (computeDistance' (0,0) to) myGraph
 Distance on a grid has an obvious formula (Range is used to implement a confinement to 
 size 10 grid):
 ~~~ {.haskell}
-sameAsAddingCoordinates :: (Point -> Int) -> (Range, Range) -> Bool
+sameAsAddingCoordinates :: (Point -> Maybe Int) -> (Range, Range) -> Bool
 sameAsAddingCoordinates f point =  
              let (Range i, Range j) = point
-             in f (i,j) == i + j
+             in f (i,j) == Just (i + j)
 
 bothSatisfyFormula :: (Range, Range) -> Bool
 bothSatisfyFormula  = (&&) <$>
