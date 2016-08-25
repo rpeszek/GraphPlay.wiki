@@ -1,9 +1,18 @@
-Wiki pages in this projects are all markdown clones of example programs from the 'play' folder of GraphPlay. 
-
-I am recoding all my examples using literate Haskell so all examples should be viewable on Wiki at some point.
+Wiki pages in this projects are all markdown clones of 
+literate Haskell programs.  Originals are in 'play' source folder. 
 I wrote a simple conversion program which replaces LaTeX like code blocks with Markdown code blocks allowing
-me to publish these.
+me to publish these here.
 
-There is an interesting project https://github.com/sol/markdown-unlit which I may want to try at some point.
+**Legend:**  
+File __SN_Xxxx_EMM_Yyyyyyyy.md__ format abbreviates   
+  *  'SN': section number N    
+  *  'Xxxx': section short name   
+  *  'EMM': example number MM'  
+  *  'Yyyyyyyy' short title.  
 
+So S2_Free_E03_BFS2.md is Example 2 about BFS traversal in Section 2 about Free monads.
 
+Examples can cross-refrence one another using N.MM (like so: Example 1.02).  
+
+TOC (will be here soon).
+                  
