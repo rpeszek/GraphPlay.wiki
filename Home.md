@@ -14,7 +14,7 @@ So S2_Free_E03_BFS2.md is Example 2.03 in section 2 about free monads and is abo
 
 Examples can cross-reference one another using N.MM (like so: Example 1.02).  
 
-TOC
+**TOC**
 
  *  Section 1 - Graphs defined using constraint based polymorphism, Haskell type classes with functional dependencies are used to define inheritance. 
    - Example 1.01 (S1_Cstr_E01_UnsafeDiamond) Construction of polymophic grah which uses deserialization and is unsafe (can throw errors) 
