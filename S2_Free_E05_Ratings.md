@@ -1,19 +1,29 @@
 >_Markdown of literate Haskell program. Program source:_ [/play/S2_Free/E05_Ratings.lhs](../blob/master/play/S2_Free/E05_Ratings.lhs)
 
 
-2.03 Free Polymorphism. A DSL that rates things, Composable DSLs using Free-Cofree pattern.
+2.05 Free Polymorphism. A DSL that rates things, Composable DSLs using Free-Cofree pattern.
 ------
 My plan is to examine how to design programs by creating composable DSLs and Interpreters.  
-In this example, I create a new DSL, one that has nothing to do with graphs, but will be used
+In this example creates a new DSL, one that has nothing to do with graphs, but will be used
 moving forward to demonstrate composability against other DSLs.
 
 This work was motivated by excellent series of posts by [Dave Laing](http://dlaing.org/cofun/posts/free_and_cofree.html).
 as well as from the famous 'Data types a la carte' paper by Wouter Swierstra.
 ~~~ {.haskell}
-module S2_Free.E05_Ratings where
+module S2_Free.E05_Ratings (
+   allThisHardWork
+  , RatingDSL
+  , RatingInstructions(..)
+  , RatingCoinstructions(..)
+  , RatingContainer(..)
+  , buildRatingInstructions
+  , getRating
+  , like
+  , findBest
+) where
 ~~~
 
-I will use free monad and interpreter using free comonad. 
+I will use Free monad and comonad (no need to be scared). 
 ~~~ {.haskell}
 import Control.Monad.Free
 import Control.Comonad.Cofree
@@ -47,9 +57,11 @@ data RatingInstructions a r = GetRating a (Int -> r) |
 ~~~
 
 On the interpreter side, I also need a base set of abstract 'interpretations' (or co-instructions).  
-Notice that RatingCoinstructions is a (OO object like) _product type_.  Type 'a' is inhabited
-by things we will be rating. Type 'k' is the internal computation state that interpreter will use
-and typically 'r' /= 'k':  
+Notice that RatingCoinstructions is a (OO object like) _product type_.  Type 'a' represents
+the things we will be rating. Type 'k' is the internal computation state that interpreter will use
+and typically 'r' /= 'k'.  Also notice that, there is a perfect duality between data constructors in 
+the RatingInstructions type and record fields in the RatingCoinstructions type (the (,) pair type and
+the (->) function type are dual due to the concept of currying): 
 ~~~ {.haskell}
 data RatingCoinstructions a k = RatingCoinstructions {
      getRatingCoI  :: a -> (Int, k)
@@ -57,8 +69,13 @@ data RatingCoinstructions a k = RatingCoinstructions {
 } deriving Functor
 ~~~
 
-Base instructions and base 'interpretations' are two ends of the same stick. They work together
-by being 'paired':
+The clear duality between RatingInstructions and RatingCoinstructions types matches the intuition. 
+Programs and interpreters are two ends of the same stick, as are base instructions and base 'interpretations'.
+This type level duality is extended and formalized by implementing Pairing interface defined in the imported 
+DslSupport.Pairing module.  
+To understand better the implementation, it helps to know other types that implement
+Pairing. Currying provides the duality needed to pair (,) with (->). 
+Trivially, Identity type is paired with itself.  This simply delegates to these implementations:
 ~~~ {.haskell}
 instance Pairing (RatingCoinstructions v) (RatingInstructions v) where
   pair f (RatingCoinstructions a _) (GetRating x k)  = pair f (a x) k
@@ -67,7 +84,7 @@ instance Pairing (RatingCoinstructions v) (RatingInstructions v) where
 
 Free and Cofree are recursive data constuctors that expand base instructions and base interpretations
 into unbound trees. Best way to thin about RatingDSL type as type inhabited by all possible, syntactically 
-valid sequences for base instructions.
+valid sequences for base instructions.  The term 'generating' instructions comes to mind.
 ~~~ {.haskell}
 type RatingDSL a r = Free (RatingInstructions a) r 
 type RatingInterpreter a k = Cofree (RatingCoinstructions a) k
@@ -108,7 +125,7 @@ This is it!  We have a language in place and we can start writing programs in it
 do anything other than look pretty (if you like trees) unless we build an interpreter.
 
 Programs are of type 'RatingDSL a r' and each program can choose what 'r' is. This logically stems from
-the _coproduct_ nature of base instructions.  Interpretations, however, are _product type_ and have exactly the 
+the _coproduct_ nature of instructions.  Interpretations, however, are _product type_ and have exactly the 
 opposite requirement. They all need to share the same type to store state when working. 
 
 We will be using 'HashMap a Int' for that state by I want to be more flexible that that. To do that
@@ -198,7 +215,7 @@ allThisHardWork = do
 
 Notes: So where is the catch?  That does seem to be the best thing since sliced bread.
 One catch is that this uses comonads to build interpreters and comonads are the exact 
-opposite of effectfull monads.
+opposite of effectful monads.
 So if you want to handle effects in the interpreter, it will be either hard or just impossible. 
 Still, for more pure programs this does look phenomenal. 
 

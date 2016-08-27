@@ -1,7 +1,7 @@
 >_Markdown of literate Haskell program. Program source:_ [/play/S2_Free/E04_SpanTree.lhs](../blob/master/play/S2_Free/E04_SpanTree.lhs)
 
 
-2.03 Free Polymorphism.  Spanning Tree, Computing on DSLs.
+2.04 Free Polymorphism.  Spanning Tree, Computing on DSLs.
 ------
 Typically, people write DSLs to compute in them or with them. In this example I will compute *on* a DSL.  
 
